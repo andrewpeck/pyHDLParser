@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Copyright © 2017 Kevin Thibedeau
 # Distributed under the terms of the MIT license
-import re
 import logging
+import re
 
 """Minimalistic lexer engine inspired by the PyPigments RegexLexer"""
 
@@ -66,7 +66,7 @@ class MiniLexer(object):
                 m = pat.match(text, pos)
                 if m:
                     if action:
-                        log.debug(f"Match: {m.group().strip()} -> {action}")
+                        log.debug(f'Match: {m.group().strip()} -> {action}')
 
                         yield (pos, m.end() - 1), action, m.groups()
 

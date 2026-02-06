@@ -1,17 +1,15 @@
 # -*- coding: utf-8 -*-
 """Unit tests for Verilog parser"""
 
-import pytest
-from hdlparse.verilog_parser import (
-    parse_verilog,
-    parse_verilog_file,
-    VerilogModule,
-    VerilogParameter,
-    is_verilog,
-    VerilogExtractor
-)
-import tempfile
 import os
+import tempfile
+
+from hdlparse.verilog_parser import VerilogExtractor
+from hdlparse.verilog_parser import VerilogModule
+from hdlparse.verilog_parser import VerilogParameter
+from hdlparse.verilog_parser import is_verilog
+from hdlparse.verilog_parser import parse_verilog
+from hdlparse.verilog_parser import parse_verilog_file
 
 
 class TestVerilogParser:
@@ -26,7 +24,7 @@ class TestVerilogParser:
         objects = parse_verilog(code)
         assert len(objects) == 1
         assert isinstance(objects[0], VerilogModule)
-        assert objects[0].name == "simple_module"
+        assert objects[0].name == 'simple_module'
         assert len(objects[0].ports) == 0
         assert len(objects[0].generics) == 0
 
@@ -44,16 +42,16 @@ class TestVerilogParser:
         objects = parse_verilog(code)
         assert len(objects) == 1
         module = objects[0]
-        assert module.name == "adder"
+        assert module.name == 'adder'
 
         ports = list(module.ports)
         assert len(ports) == 4
-        assert ports[0].name == "clk"
-        assert ports[0].mode == "input"
-        assert "wire" in ports[0].data_type
+        assert ports[0].name == 'clk'
+        assert ports[0].mode == 'input'
+        assert 'wire' in ports[0].data_type
 
-        assert ports[2].name == "a"
-        assert "[7:0]" in ports[2].data_type
+        assert ports[2].name == 'a'
+        assert '[7:0]' in ports[2].data_type
 
     def test_module_with_mixed_ports(self):
         """Test parsing module with input, output, and inout ports"""
@@ -71,13 +69,13 @@ class TestVerilogParser:
         ports = list(module.ports)
         assert len(ports) == 3
 
-        assert ports[0].mode == "input"
-        assert ports[1].mode == "output"
-        assert ports[1].name == "result"
-        assert "reg" in ports[1].data_type
+        assert ports[0].mode == 'input'
+        assert ports[1].mode == 'output'
+        assert ports[1].name == 'result'
+        assert 'reg' in ports[1].data_type
 
-        assert ports[2].mode == "inout"
-        assert ports[2].name == "data_bus"
+        assert ports[2].mode == 'inout'
+        assert ports[2].name == 'data_bus'
 
     def test_module_with_parameters(self):
         """Test parsing module with parameters"""
@@ -94,12 +92,12 @@ class TestVerilogParser:
         module = objects[0]
 
         assert len(module.generics) == 2
-        assert module.generics[0].name == "WIDTH"
-        assert module.generics[0].default_value == "8"
-        assert module.generics[0].mode == "in"
+        assert module.generics[0].name == 'WIDTH'
+        assert module.generics[0].default_value == '8'
+        assert module.generics[0].mode == 'in'
 
-        assert module.generics[1].name == "DEPTH"
-        assert "signed" in module.generics[1].data_type
+        assert module.generics[1].name == 'DEPTH'
+        assert 'signed' in module.generics[1].data_type
 
     def test_module_with_metacomments(self):
         """Test parsing module with metacomments (documentation)"""
@@ -116,7 +114,7 @@ class TestVerilogParser:
         module = objects[0]
 
         assert len(module.desc) > 0
-        assert "documented module" in module.desc[0]
+        assert 'documented module' in module.desc[0]
 
         # Metacomments for ports are captured differently in Verilog
         # They need to come after the port declaration
@@ -138,8 +136,8 @@ class TestVerilogParser:
         """
         objects = parse_verilog(code)
         assert len(objects) == 2
-        assert objects[0].name == "module1"
-        assert objects[1].name == "module2"
+        assert objects[0].name == 'module1'
+        assert objects[1].name == 'module2'
 
     def test_module_with_reg_ports(self):
         """Test parsing module with reg type ports"""
@@ -154,9 +152,9 @@ class TestVerilogParser:
         module = objects[0]
         ports = list(module.ports)
 
-        assert ports[0].name == "q"
-        assert "reg" in ports[0].data_type
-        assert ports[1].name == "count"
+        assert ports[0].name == 'q'
+        assert 'reg' in ports[0].data_type
+        assert ports[1].name == 'count'
 
     def test_module_with_signed_ports(self):
         """Test parsing module with signed ports"""
@@ -171,8 +169,8 @@ class TestVerilogParser:
         module = objects[0]
         ports = list(module.ports)
 
-        assert "signed" in ports[0].data_type
-        assert "signed" in ports[1].data_type
+        assert 'signed' in ports[0].data_type
+        assert 'signed' in ports[1].data_type
 
     def test_module_with_tri_wire_types(self):
         """Test parsing module with tri, triand, trior wire types"""
@@ -189,17 +187,17 @@ class TestVerilogParser:
         ports = list(module.ports)
 
         assert len(ports) == 3
-        assert "tri" in ports[0].data_type
-        assert "tri" in ports[1].data_type
-        assert "tri" in ports[2].data_type
+        assert 'tri' in ports[0].data_type
+        assert 'tri' in ports[1].data_type
+        assert 'tri' in ports[2].data_type
 
     def test_is_verilog_function(self):
         """Test file extension detection for Verilog"""
-        assert is_verilog("test.v") == True
-        assert is_verilog("test.vlog") == True
-        assert is_verilog("test.V") == True
-        assert is_verilog("test.vhd") == False
-        assert is_verilog("test.txt") == False
+        assert is_verilog('test.v')
+        assert is_verilog('test.vlog')
+        assert is_verilog('test.V')
+        assert not is_verilog('test.vhd')
+        assert not is_verilog('test.txt')
 
     def test_parse_verilog_file(self):
         """Test parsing Verilog from a file"""
@@ -217,7 +215,7 @@ class TestVerilogParser:
         try:
             objects = parse_verilog_file(temp_path)
             assert len(objects) == 1
-            assert objects[0].name == "file_module"
+            assert objects[0].name == 'file_module'
         finally:
             os.unlink(temp_path)
 
@@ -268,18 +266,18 @@ class TestVerilogParser:
         """Test VerilogExtractor.is_array method"""
         extractor = VerilogExtractor()
 
-        assert extractor.is_array("[7:0]") == True
-        assert extractor.is_array("wire [3:0]") == True
-        assert extractor.is_array("wire") == False
-        assert extractor.is_array("reg") == False
+        assert extractor.is_array('[7:0]')
+        assert extractor.is_array('wire [3:0]')
+        assert not extractor.is_array('wire')
+        assert not extractor.is_array('reg')
 
     def test_verilog_parameter_repr(self):
         """Test VerilogParameter string representations"""
-        param = VerilogParameter("test_param", "in", "integer", "10")
+        param = VerilogParameter('test_param', 'in', 'integer', '10')
 
-        assert param.name == "test_param"
-        assert "test_param" in str(param)
-        assert "VerilogParameter" in repr(param)
+        assert param.name == 'test_param'
+        assert 'test_param' in str(param)
+        assert 'VerilogParameter' in repr(param)
 
     def test_module_with_parameter_types(self):
         """Test parsing parameters with different types"""
@@ -298,16 +296,15 @@ class TestVerilogParser:
 
         assert len(module.generics) >= 1
         # Check that type information is captured
-        assert any("integer" in g.data_type or "real" in g.data_type or "time" in g.data_type
-                   for g in module.generics)
+        assert any('integer' in g.data_type or 'real' in g.data_type or 'time' in g.data_type for g in module.generics)
 
     def test_empty_module(self):
         """Test parsing truly empty module"""
-        code = "module empty; endmodule"
+        code = 'module empty; endmodule'
         objects = parse_verilog(code)
 
         assert len(objects) == 1
-        assert objects[0].name == "empty"
+        assert objects[0].name == 'empty'
 
     def test_module_sections(self):
         """Test parsing module with section metacomments"""

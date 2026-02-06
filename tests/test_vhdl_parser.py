@@ -1,27 +1,24 @@
 # -*- coding: utf-8 -*-
 """Unit tests for VHDL parser"""
 
-import pytest
-from hdlparse.vhdl_parser import (
-    parse_vhdl,
-    parse_vhdl_file,
-    VhdlEntity,
-    VhdlComponent,
-    VhdlPackage,
-    VhdlFunction,
-    VhdlProcedure,
-    VhdlParameter,
-    VhdlParameterType,
-    VhdlType,
-    VhdlSubtype,
-    VhdlConstant,
-    is_vhdl,
-    VhdlExtractor,
-    subprogram_prototype,
-    subprogram_signature
-)
-import tempfile
 import os
+import tempfile
+
+from hdlparse.vhdl_parser import VhdlComponent
+from hdlparse.vhdl_parser import VhdlConstant
+from hdlparse.vhdl_parser import VhdlEntity
+from hdlparse.vhdl_parser import VhdlExtractor
+from hdlparse.vhdl_parser import VhdlFunction
+from hdlparse.vhdl_parser import VhdlPackage
+from hdlparse.vhdl_parser import VhdlParameter
+from hdlparse.vhdl_parser import VhdlParameterType
+from hdlparse.vhdl_parser import VhdlProcedure
+from hdlparse.vhdl_parser import VhdlSubtype
+from hdlparse.vhdl_parser import VhdlType
+from hdlparse.vhdl_parser import is_vhdl
+from hdlparse.vhdl_parser import parse_vhdl
+from hdlparse.vhdl_parser import parse_vhdl_file
+from hdlparse.vhdl_parser import subprogram_signature
 
 
 class TestVhdlParser:
@@ -36,7 +33,7 @@ class TestVhdlParser:
         objects = parse_vhdl(code)
         assert len(objects) == 1
         assert isinstance(objects[0], VhdlEntity)
-        assert objects[0].name == "simple_entity"
+        assert objects[0].name == 'simple_entity'
         assert len(objects[0].ports) == 0
         assert len(objects[0].generics) == 0
 
@@ -56,17 +53,17 @@ class TestVhdlParser:
         objects = parse_vhdl(code)
         assert len(objects) == 1
         entity = objects[0]
-        assert entity.name == "adder"
+        assert entity.name == 'adder'
 
         assert len(entity.ports) == 5
-        assert entity.ports[0].name == "clk"
-        assert entity.ports[0].mode == "in"
-        assert entity.ports[0].data_type.name == "std_logic"
+        assert entity.ports[0].name == 'clk'
+        assert entity.ports[0].mode == 'in'
+        assert entity.ports[0].data_type.name == 'std_logic'
 
-        assert entity.ports[2].name == "a"
-        assert entity.ports[2].data_type.name == "std_logic_vector"
+        assert entity.ports[2].name == 'a'
+        assert entity.ports[2].data_type.name == 'std_logic_vector'
 
-        assert entity.ports[4].mode == "out"
+        assert entity.ports[4].mode == 'out'
 
     def test_entity_with_generics(self):
         """Test parsing entity with generic parameters"""
@@ -85,11 +82,11 @@ class TestVhdlParser:
         entity = objects[0]
 
         assert len(entity.generics) == 2
-        assert entity.generics[0].name == "WIDTH"
-        assert entity.generics[0].default_value == "8"
-        assert entity.generics[0].data_type.name == "integer"
+        assert entity.generics[0].name == 'WIDTH'
+        assert entity.generics[0].default_value == '8'
+        assert entity.generics[0].data_type.name == 'integer'
 
-        assert entity.generics[1].name == "DEPTH"
+        assert entity.generics[1].name == 'DEPTH'
 
     def test_component_declaration(self):
         """Test parsing component declarations"""
@@ -110,7 +107,7 @@ class TestVhdlParser:
         assert len(components) == 1
 
         comp = components[0]
-        assert comp.name == "test_comp"
+        assert comp.name == 'test_comp'
         assert len(comp.ports) == 2
 
     def test_function_declaration(self):
@@ -126,9 +123,9 @@ class TestVhdlParser:
         assert len(functions) == 1
 
         func = functions[0]
-        assert func.name == "add"
+        assert func.name == 'add'
         assert len(func.parameters) == 2
-        assert func.return_type == "integer"
+        assert func.return_type == 'integer'
 
     def test_procedure_declaration(self):
         """Test parsing procedure declarations"""
@@ -143,7 +140,7 @@ class TestVhdlParser:
         assert len(procedures) == 1
 
         proc = procedures[0]
-        assert proc.name == "reset_counter"
+        assert proc.name == 'reset_counter'
         assert len(proc.parameters) == 1
 
     def test_type_declaration(self):
@@ -188,7 +185,7 @@ class TestVhdlParser:
         objects = parse_vhdl(code)
         entity = objects[0]
 
-        assert entity.ports[0].mode == "buffer"
+        assert entity.ports[0].mode == 'buffer'
 
     def test_entity_with_inout_ports(self):
         """Test parsing entity with inout ports"""
@@ -202,7 +199,7 @@ class TestVhdlParser:
         objects = parse_vhdl(code)
         entity = objects[0]
 
-        assert entity.ports[0].mode == "inout"
+        assert entity.ports[0].mode == 'inout'
 
     def test_array_port_with_range(self):
         """Test parsing ports with array ranges"""
@@ -219,7 +216,7 @@ class TestVhdlParser:
 
         assert len(entity.ports) == 2
         # Check that array information is captured
-        assert entity.ports[0].data_type.name == "std_logic_vector"
+        assert entity.ports[0].data_type.name == 'std_logic_vector'
 
     def test_metacomments(self):
         """Test parsing VHDL metacomments"""
@@ -238,11 +235,11 @@ class TestVhdlParser:
 
     def test_is_vhdl_function(self):
         """Test file extension detection for VHDL"""
-        assert is_vhdl("test.vhd") == True
-        assert is_vhdl("test.vhdl") == True
-        assert is_vhdl("test.VHD") == True
-        assert is_vhdl("test.v") == False
-        assert is_vhdl("test.txt") == False
+        assert is_vhdl('test.vhd')
+        assert is_vhdl('test.vhdl')
+        assert is_vhdl('test.VHD')
+        assert not is_vhdl('test.v')
+        assert not is_vhdl('test.txt')
 
     def test_parse_vhdl_file(self):
         """Test parsing VHDL from a file"""
@@ -263,7 +260,7 @@ class TestVhdlParser:
             assert len(objects) >= 1
             entities = [o for o in objects if isinstance(o, VhdlEntity)]
             assert len(entities) == 1
-            assert entities[0].name == "file_entity"
+            assert entities[0].name == 'file_entity'
         finally:
             os.unlink(temp_path)
 
@@ -315,12 +312,12 @@ class TestVhdlParser:
         """Test VhdlExtractor.is_array method"""
         extractor = VhdlExtractor()
 
-        assert extractor.is_array("std_logic_vector") == True
-        assert extractor.is_array("std_ulogic_vector") == True
-        assert extractor.is_array("signed") == True
-        assert extractor.is_array("unsigned") == True
-        assert extractor.is_array("std_logic") == False
-        assert extractor.is_array("integer") == False
+        assert extractor.is_array('std_logic_vector')
+        assert extractor.is_array('std_ulogic_vector')
+        assert extractor.is_array('signed')
+        assert extractor.is_array('unsigned')
+        assert not extractor.is_array('std_logic')
+        assert not extractor.is_array('integer')
 
     def test_register_array_types(self):
         """Test that VhdlExtractor registers custom array types"""
@@ -332,10 +329,10 @@ class TestVhdlParser:
         """
 
         extractor = VhdlExtractor()
-        objects = extractor.extract_objects_from_source(code)
+        extractor.extract_objects_from_source(code)
 
         # Custom array type should be registered
-        assert extractor.is_array("my_array_type") == True
+        assert extractor.is_array('my_array_type')
 
     def test_subprogram_prototype(self):
         """Test subprogram prototype generation"""
@@ -353,13 +350,13 @@ class TestVhdlParser:
             # Note: subprogram_prototype may have issues with string data_type
             # This is a known limitation in the current implementation
             # Testing that functions are parsed correctly
-            assert functions[0].name == "multiply"
+            assert functions[0].name == 'multiply'
             assert len(functions[0].parameters) == 2
-            assert functions[0].return_type == "integer"
+            assert functions[0].return_type == 'integer'
 
         procedures = [o for o in objects if isinstance(o, VhdlProcedure)]
         if procedures:
-            assert procedures[0].name == "reset"
+            assert procedures[0].name == 'reset'
             assert len(procedures[0].parameters) == 1
 
     def test_subprogram_signature(self):
@@ -375,32 +372,26 @@ class TestVhdlParser:
         functions = [o for o in objects if isinstance(o, VhdlFunction)]
         if functions:
             sig = subprogram_signature(functions[0])
-            assert "calc" in sig
-            assert "return" in sig
+            assert 'calc' in sig
+            assert 'return' in sig
 
     def test_vhdl_parameter_repr(self):
         """Test VhdlParameter string representations"""
-        param_type = VhdlParameterType("std_logic")
-        param = VhdlParameter("test_param", "in", param_type)
+        param_type = VhdlParameterType('std_logic')
+        param = VhdlParameter('test_param', 'in', param_type)
 
-        assert param.name == "test_param"
-        assert param.mode == "in"
-        assert "VhdlParameter" in repr(param)
+        assert param.name == 'test_param'
+        assert param.mode == 'in'
+        assert 'VhdlParameter' in repr(param)
 
     def test_vhdl_parameter_type(self):
         """Test VhdlParameterType with array ranges"""
-        param_type = VhdlParameterType(
-            "std_logic_vector",
-            direction="downto",
-            l_bound="0",
-            r_bound="7",
-            arange="(7 downto 0)"
-        )
+        param_type = VhdlParameterType('std_logic_vector', direction='downto', l_bound='0', r_bound='7', arange='(7 downto 0)')
 
-        assert param_type.name == "std_logic_vector"
-        assert param_type.direction == "downto"
-        assert param_type.l_bound == "0"
-        assert param_type.r_bound == "7"
+        assert param_type.name == 'std_logic_vector'
+        assert param_type.direction == 'downto'
+        assert param_type.l_bound == '0'
+        assert param_type.r_bound == '7'
 
     def test_package_declaration(self):
         """Test parsing package declarations"""
@@ -415,7 +406,7 @@ class TestVhdlParser:
 
         packages = [o for o in objects if isinstance(o, VhdlPackage)]
         assert len(packages) == 1
-        assert packages[0].name == "my_package"
+        assert packages[0].name == 'my_package'
 
     def test_multiple_entities(self):
         """Test parsing multiple entities"""
@@ -433,8 +424,8 @@ class TestVhdlParser:
         entities = [o for o in objects if isinstance(o, VhdlEntity)]
 
         assert len(entities) == 2
-        assert entities[0].name == "entity1"
-        assert entities[1].name == "entity2"
+        assert entities[0].name == 'entity1'
+        assert entities[1].name == 'entity2'
 
     def test_component_with_generics(self):
         """Test parsing component with generics"""
@@ -457,7 +448,7 @@ class TestVhdlParser:
         assert len(components) == 1
         comp = components[0]
         assert len(comp.generics) == 1
-        assert comp.generics[0].name == "WIDTH"
+        assert comp.generics[0].name == 'WIDTH'
 
     def test_port_with_default_value(self):
         """Test parsing ports with default values"""
@@ -505,7 +496,7 @@ class TestVhdlParser:
         entities = [o for o in objects if isinstance(o, VhdlEntity)]
 
         assert len(entities) == 1
-        assert entities[0].name == "upper_case"
+        assert entities[0].name == 'upper_case'
 
     def test_entity_dump_method(self):
         """Test VhdlEntity.dump() method doesn't crash"""
@@ -555,7 +546,7 @@ class TestVhdlParser:
 
         assert len(types) >= 1
         # Enum type should be detected
-        enum_types = [t for t in types if t.type_of == "enum_type"]
+        enum_types = [t for t in types if t.type_of == 'enum_type']
         assert len(enum_types) >= 1
 
     def test_record_type(self):
@@ -572,5 +563,5 @@ class TestVhdlParser:
         objects = parse_vhdl(code)
         types = [o for o in objects if isinstance(o, VhdlType)]
 
-        record_types = [t for t in types if t.type_of == "record_type"]
+        record_types = [t for t in types if t.type_of == 'record_type']
         assert len(record_types) >= 1

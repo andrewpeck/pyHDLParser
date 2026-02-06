@@ -6,6 +6,7 @@ import io
 import os
 import re
 from pprint import pprint
+
 from hdlparse.minilexer import MiniLexer
 
 """VHDL documentation parser"""
@@ -694,11 +695,15 @@ class VhdlExtractor:
       array_types(set): Initial array types
     """
 
-    def __init__(self, array_types=set()):
-        self.array_types = set(('std_ulogic_vector', 'std_logic_vector',
-                                'signed', 'unsigned', 'bit_vector'))
+    def __init__(self, array_types : set | None = None):
 
-        self.array_types |= array_types
+        self.array_types = {
+            'std_ulogic_vector', 'std_logic_vector',
+            'signed', 'unsigned', 'bit_vector'
+        }
+
+        if array_types:
+            self.array_types |= array_types
         self.object_cache = {}
 
     def extract_objects(self, fname, type_filter=None):
@@ -788,7 +793,7 @@ class VhdlExtractor:
         Args:
           fname (str): Name of file to save array database to
         """
-        type_defs = {'arrays': sorted(list(self.array_types))}
+        type_defs = {'arrays': sorted(self.array_types)}
         with open(fname, 'wt') as fh:
             pprint(type_defs, stream=fh)
 
@@ -834,10 +839,10 @@ package foo is
   component acomp is
     port (
       a,b,c : in std_ulogic;    -- no default value
-      f,g,h : inout bit := '1'; -- bit ports 
+      f,g,h : inout bit := '1'; -- bit ports
       v : in std_logic_vector(lBound -1 downto 0) -- array range
     ); -- port list comment
-    
+
   end component;
 
 end package;
@@ -850,11 +855,11 @@ end package;
         try:
             for p in o.parameters:
                 print(p)
-        except:
+        except AttributeError:
             pass
 
         try:
             for p in o.ports:
                 print(p)
-        except:
+        except AttributeError:
             pass

@@ -24,7 +24,9 @@ verilog_tokens = {
         (
             r'^[\(\s]*(input|inout|output)\s+(reg|supply0|supply1|tri|triand|trior|tri0|tri1|wire|wand|wor)?'
             r'\s*(signed)?\s*((\[[^]]+\])+)?',
-            'module_port_start', 'module_port'),
+            'module_port_start',
+            'module_port',
+        ),
         (r'endmodule', 'end_module', '#pop'),
         (r'/\*', 'block_comment', 'block_comment'),
         (r'//#\s*{{(.*)}}\n', 'section_meta'),
@@ -42,7 +44,8 @@ verilog_tokens = {
         (
             r'\s*(input|inout|output)\s+(reg|supply0|supply1|tri|triand|trior|tri0|tri1|wire|wand|wor)?'
             r'\s*(signed)?\s*((\[[^]]+\])+)?',
-            'module_port_start'),
+            'module_port_start',
+        ),
         (r'\s*(\w+)\s*,?', 'port_param'),
         (r'/\*', 'block_comment', 'block_comment'),
         (r'[);]', None, '#pop'),
@@ -50,7 +53,6 @@ verilog_tokens = {
         (r'//#+(.*)\n', 'metacomment'),
         (r'//.*\n', None),
     ],
-
     'block_comment': [
         (r'\*/', 'end_comment', '#pop'),
     ],
@@ -80,11 +82,11 @@ class VerilogParameter:
 
     def __str__(self):
         if self.mode is not None:
-            param = f"{self.name} : {self.mode} {self.data_type}"
+            param = f'{self.name} : {self.mode} {self.data_type}'
         else:
-            param = f"{self.name} : {self.data_type}"
+            param = f'{self.name} : {self.data_type}'
         if self.default_value is not None:
-            param = f"{param} := {self.default_value}"
+            param = f'{param} := {self.default_value}'
         return param
 
     def __repr__(self):
@@ -130,25 +132,21 @@ def parse_verilog(text):
     lex = VerilogLexer
 
     name = None
-    kind = None
-    saved_type = None
     mode = 'input'
     port_type = 'wire'
     param_type = ''
 
     metacomments = []
-    parameters = []
 
     generics = []
     ports = OrderedDict()
     sections = []
     port_param_index = 0
     last_item = None
-    array_range_start_pos = 0
 
     objects = []
 
-    for pos, action, groups in lex.run(text):
+    for _, action, groups in lex.run(text):
         if action == 'metacomment':
             comment = groups[0].strip()
             if last_item is None:
@@ -160,7 +158,7 @@ def parse_verilog(text):
             sections.append((port_param_index, groups[0]))
 
         elif action == 'module':
-            kind = 'module'
+            _ = 'module'
             name = groups[0]
             generics = []
             ports = OrderedDict()

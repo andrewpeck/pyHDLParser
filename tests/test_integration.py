@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """Integration tests with real-world HDL examples"""
 
-import pytest
-from hdlparse.verilog_parser import parse_verilog, VerilogModule
-from hdlparse.vhdl_parser import parse_vhdl, VhdlEntity, VhdlComponent, VhdlFunction
+from hdlparse.verilog_parser import VerilogModule
+from hdlparse.verilog_parser import parse_verilog
+from hdlparse.vhdl_parser import VhdlComponent
+from hdlparse.vhdl_parser import VhdlEntity
+from hdlparse.vhdl_parser import VhdlFunction
+from hdlparse.vhdl_parser import parse_vhdl
 
 
 class TestVerilogIntegration:
@@ -30,14 +33,14 @@ class TestVerilogIntegration:
         assert len(objects) == 1
 
         alu = objects[0]
-        assert alu.name == "alu"
+        assert alu.name == 'alu'
         assert len(alu.generics) == 1
-        assert alu.generics[0].name == "WIDTH"
+        assert alu.generics[0].name == 'WIDTH'
 
         ports = list(alu.ports)
         assert len(ports) == 8
-        assert any(p.name == "operand_a" for p in ports)
-        assert any(p.name == "result" for p in ports)
+        assert any(p.name == 'operand_a' for p in ports)
+        assert any(p.name == 'result' for p in ports)
 
     def test_fifo_module(self):
         """Test parsing a FIFO module"""
@@ -60,11 +63,11 @@ class TestVerilogIntegration:
         objects = parse_verilog(code)
         fifo = objects[0]
 
-        assert fifo.name == "fifo"
+        assert fifo.name == 'fifo'
         assert len(fifo.generics) == 2
         ports = list(fifo.ports)
-        assert any(p.name == "full" for p in ports)
-        assert any(p.name == "empty" for p in ports)
+        assert any(p.name == 'full' for p in ports)
+        assert any(p.name == 'empty' for p in ports)
 
     def test_state_machine_module(self):
         """Test parsing a state machine module"""
@@ -85,9 +88,9 @@ class TestVerilogIntegration:
         objects = parse_verilog(code)
         fsm = objects[0]
 
-        assert fsm.name == "fsm_controller"
+        assert fsm.name == 'fsm_controller'
         assert len(fsm.desc) > 0
-        assert "State machine" in fsm.desc[0]
+        assert 'State machine' in fsm.desc[0]
 
     def test_multiple_modules_in_file(self):
         """Test parsing file with multiple interconnected modules"""
@@ -109,8 +112,8 @@ class TestVerilogIntegration:
         objects = parse_verilog(code)
 
         assert len(objects) == 2
-        assert objects[0].name == "top_module"
-        assert objects[1].name == "sub_module"
+        assert objects[0].name == 'top_module'
+        assert objects[1].name == 'sub_module'
 
 
 class TestVhdlIntegration:
@@ -137,7 +140,7 @@ class TestVhdlIntegration:
 
         assert len(entities) == 1
         counter = entities[0]
-        assert counter.name == "counter"
+        assert counter.name == 'counter'
         assert len(counter.generics) == 1
         assert len(counter.ports) == 5
 
@@ -163,7 +166,7 @@ class TestVhdlIntegration:
         entities = [o for o in objects if isinstance(o, VhdlEntity)]
 
         uart = entities[0]
-        assert uart.name == "uart_tx"
+        assert uart.name == 'uart_tx'
         assert len(uart.generics) == 2
         assert len(uart.ports) == 6
 
@@ -222,12 +225,12 @@ class TestVhdlIntegration:
         entities = [o for o in objects if isinstance(o, VhdlEntity)]
 
         mem_ctrl = entities[0]
-        assert mem_ctrl.name == "memory_controller"
+        assert mem_ctrl.name == 'memory_controller'
         assert len(mem_ctrl.generics) == 3
         assert len(mem_ctrl.ports) == 10
 
         # Check for inout port
-        inout_ports = [p for p in mem_ctrl.ports if p.mode == "inout"]
+        inout_ports = [p for p in mem_ctrl.ports if p.mode == 'inout']
         assert len(inout_ports) == 1
 
     def test_component_in_package(self):
@@ -251,7 +254,7 @@ class TestVhdlIntegration:
 
         assert len(components) == 1
         adder = components[0]
-        assert adder.name == "adder"
+        assert adder.name == 'adder'
         assert len(adder.generics) == 1
         assert len(adder.ports) == 3
 
@@ -283,7 +286,7 @@ class TestVhdlIntegration:
         entities = [o for o in objects if isinstance(o, VhdlEntity)]
 
         spi = entities[0]
-        assert spi.name == "spi_master"
+        assert spi.name == 'spi_master'
         assert len(spi.generics) == 3
         assert len(spi.ports) == 11
 
@@ -293,8 +296,8 @@ class TestMixedIntegration:
 
     def test_verilog_and_vhdl_independence(self):
         """Verify Verilog and VHDL parsers don't interfere"""
-        verilog_code = "module test(input wire a); endmodule"
-        vhdl_code = "entity test is port (a : in std_logic); end test;"
+        verilog_code = 'module test(input wire a); endmodule'
+        vhdl_code = 'entity test is port (a : in std_logic); end test;'
 
         v_objects = parse_verilog(verilog_code)
         vhdl_objects = parse_vhdl(vhdl_code)
@@ -306,10 +309,10 @@ class TestMixedIntegration:
 
     def test_empty_code(self):
         """Test parsing empty or whitespace-only code"""
-        assert parse_verilog("") == []
-        assert parse_verilog("   \n\n   ") == []
-        assert parse_vhdl("") == []
-        assert parse_vhdl("   \n\n   ") == []
+        assert parse_verilog('') == []
+        assert parse_verilog('   \n\n   ') == []
+        assert parse_vhdl('') == []
+        assert parse_vhdl('   \n\n   ') == []
 
     def test_comment_only_code(self):
         """Test parsing code with only comments"""
